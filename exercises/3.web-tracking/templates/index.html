@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Everyday Goods | Product Activity Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f5f7fb;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { margin: 0; }
+
+      header {
+        padding: 2rem max(1.25rem, calc((100% - 1120px) / 2));
+        color: white;
+        background: linear-gradient(120deg, #173b70, #3869aa);
+      }
+
+      header p { margin: 0.4rem 0 0; color: #dce8f8; }
+
+      main { max-width: 1120px; margin: 2rem auto; padding: 0 1.25rem; }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      #activity-status { min-height: 1.5rem; color: #526179; font-size: 0.9rem; }
+
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+        gap: 1rem;
+      }
+
+      .product-card {
+        display: flex;
+        flex-direction: column;
+        padding: 1.1rem;
+        border: 1px solid #e1e7f0;
+        border-radius: 14px;
+        background: white;
+        box-shadow: 0 5px 16px rgb(23 32 51 / 5%);
+      }
+
+      .product-image {
+        width: 100%;
+        height: 150px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: #e8f0fc;
+      }
+
+      .product-card h2 { margin: 1rem 0 0.35rem; font-size: 1.1rem; }
+      .product-card p { margin: 0; color: #667187; line-height: 1.5; }
+      .price { margin: 0.9rem 0; font-weight: 700; }
+
+      .actions { display: flex; gap: 0.6rem; margin-top: auto; }
+
+      dialog {
+        width: min(900px, calc(100% - 2rem));
+        max-height: min(700px, calc(100% - 2rem));
+        padding: 0;
+        overflow: auto;
+        border: 0;
+        border-radius: 16px;
+        color: #172033;
+        box-shadow: 0 24px 80px rgb(13 27 49 / 30%);
+      }
+
+      dialog::backdrop { background: rgb(13 27 49 / 65%); }
+
+      .dialog-layout { display: grid; grid-template-columns: 1fr 1fr; }
+
+      .dialog-image {
+        width: 100%;
+        height: 100%;
+        min-height: 390px;
+        object-fit: cover;
+        background: #e8f0fc;
+      }
+
+      .dialog-details { padding: 2rem; }
+      .dialog-details h2 { margin: 0.4rem 0 0.8rem; font-size: 1.8rem; }
+      .dialog-details p { color: #667187; line-height: 1.65; }
+      .dialog-details .product-category-label {
+        color: #315f9d;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .dialog-price { margin: 1.2rem 0; font-size: 1.25rem; font-weight: 700; }
+      .dialog-actions { display: flex; gap: 0.7rem; }
+
+      button {
+        flex: 1;
+        padding: 0.65rem 0.5rem;
+        border: 1px solid #315f9d;
+        border-radius: 8px;
+        color: white;
+        background: #315f9d;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.86rem;
+      }
+
+      button.secondary { color: #315f9d; background: white; }
+      button:hover { filter: brightness(0.94); }
+      button:disabled { cursor: wait; opacity: 0.65; }
+
+      @media (max-width: 560px) {
+        .toolbar { align-items: flex-start; flex-direction: column; }
+        .dialog-layout { grid-template-columns: 1fr; }
+        .dialog-image { height: 220px; min-height: 0; }
+        .dialog-details { padding: 1.4rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Everyday Goods</h1>
+      <p>A small product catalog demonstrating activity events sent to Kafka.</p>
+    </header>
+
+    <main>
+      <div class="toolbar">
+        <h2>Featured products</h2>
+        <p id="activity-status" role="status" aria-live="polite">Connecting to activity API...</p>
+      </div>
+
+      <section class="product-grid" aria-label="Products">
+        {% for product in products %}
+        <article class="product-card">
+          <img
+            class="product-image"
+            src="{{ product.image_url }}"
+            alt="{{ product.name }}"
+            loading="lazy"
+          >
+          <h2>{{ product.name }}</h2>
+          <p>{{ product.description }}</p>
+          <div class="price">${{ "%.2f"|format(product.price) }}</div>
+          <div class="actions">
+            <button class="secondary" data-product-view="{{ product.id }}">
+              View product
+            </button>
+            <button data-add-to-cart="{{ product.id }}">
+              Add to cart
+            </button>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+    </main>
+
+    <dialog id="product-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-layout">
+        <img id="dialog-image" class="dialog-image" alt="">
+        <div class="dialog-details">
+          <p id="dialog-category" class="product-category-label"></p>
+          <h2 id="dialog-title"></h2>
+          <p id="dialog-description"></p>
+          <div id="dialog-price" class="dialog-price"></div>
+          <div class="dialog-actions">
+            <button id="dialog-add-to-cart">Add to cart</button>
+            <button id="dialog-close" class="secondary">Close</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      const statusMessage = document.querySelector("#activity-status");
+      const productDialog = document.querySelector("#product-dialog");
+      const dialogImage = document.querySelector("#dialog-image");
+      const dialogCategory = document.querySelector("#dialog-category");
+      const dialogTitle = document.querySelector("#dialog-title");
+      const dialogDescription = document.querySelector("#dialog-description");
+      const dialogPrice = document.querySelector("#dialog-price");
+      const dialogAddButton = document.querySelector("#dialog-add-to-cart");
+      const sessionKey = "product-activity-session";
+      const products = {{ products | tojson }};
+      const productsById = new Map(products.map((product) => [product.id, product]));
+      let sessionId = sessionStorage.getItem(sessionKey);
+      let activeDialogView = null;
+
+      if (!sessionId) {
+        sessionId = crypto.randomUUID();
+        sessionStorage.setItem(sessionKey, sessionId);
+      }
+
+      async function sendActivity(activityType, productId = null, dialogDurationMs = null) {
+        const event = {
+          activity_type: activityType,
+          product_id: productId,
+          session_id: sessionId,
+        };
+        if (dialogDurationMs !== null) {
+          event.dialog_duration_ms = dialogDurationMs;
+        }
+
+        const response = await fetch("/api/activity", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(event),
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Activity could not be recorded.");
+        }
+        return result;
+      }
+
+      function openProductDialog(product) {
+        dialogImage.src = product.image_url;
+        dialogImage.alt = product.name;
+        dialogCategory.textContent = product.category;
+        dialogTitle.textContent = product.name;
+        dialogDescription.textContent = product.details;
+        dialogPrice.textContent = `$${product.price.toFixed(2)}`;
+        activeDialogView = {
+          productId: product.id,
+          openedAt: performance.now(),
+        };
+        statusMessage.textContent = `Viewing ${product.name}.`;
+        productDialog.showModal();
+      }
+
+      async function closeProductDialog() {
+        const dialogView = activeDialogView;
+        activeDialogView = null;
+        productDialog.close();
+        if (!dialogView) {
+          return;
+        }
+
+        const durationMs = Math.max(0, Math.round(performance.now() - dialogView.openedAt));
+        try {
+          await sendActivity("product_view", dialogView.productId, durationMs);
+          statusMessage.textContent = `Product view recorded (${durationMs} ms).`;
+        } catch (error) {
+          statusMessage.textContent = `Activity API error: ${error.message}`;
+        }
+      }
+
+      async function addToCart(productId, button) {
+        button.disabled = true;
+        try {
+          await sendActivity("add_to_cart", productId);
+          statusMessage.textContent = "Add-to-cart activity recorded.";
+        } catch (error) {
+          statusMessage.textContent = `Activity API error: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      sendActivity("page_view")
+        .then(() => { statusMessage.textContent = "Activity is being sent to Kafka."; })
+        .catch((error) => { statusMessage.textContent = `Activity API error: ${error.message}`; });
+
+      document.querySelectorAll("[data-product-view]").forEach((button) => {
+        button.addEventListener("click", () => {
+          openProductDialog(productsById.get(button.dataset.productView));
+        });
+      });
+
+      document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
+        button.addEventListener("click", () => addToCart(button.dataset.addToCart, button));
+      });
+
+      dialogAddButton.addEventListener("click", () => {
+        if (activeDialogView) {
+          addToCart(activeDialogView.productId, dialogAddButton);
+        }
+      });
+      document.querySelector("#dialog-close").addEventListener("click", closeProductDialog);
+      productDialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closeProductDialog();
+      });
+      productDialog.addEventListener("click", (event) => {
+        if (event.target === productDialog) {
+          closeProductDialog();
+        }
+      });
+    </script>
+  </body>
+</html>
