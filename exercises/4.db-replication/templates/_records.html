@@ -1,0 +1,33 @@
+{% if records %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Key</th>
+        <th scope="col">Value</th>
+        {% if allow_delete %}
+        <th scope="col">Actions</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for key, value in records %}
+      <tr>
+        <td>{{ key }}</td>
+        <td>{{ value }}</td>
+        {% if allow_delete %}
+        <td class="delete-form">
+          <form action="{{ url_for('delete_record') }}" method="post">
+            <input type="hidden" name="key" value="{{ key }}">
+            <button class="secondary" type="submit" aria-label="Delete {{ key }}">Delete</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">(no records)</p>
+{% endif %}

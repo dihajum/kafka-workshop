@@ -34,7 +34,8 @@ Create and activate a virtual environment, then install the requirements:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r exercises/2.producer-consumer/requirements.txt
+cd exercises/2.producer-consumer
+python -m pip install -r requirements.txt
 ```
 
 ## Run the consumer
@@ -42,7 +43,8 @@ python -m pip install -r exercises/2.producer-consumer/requirements.txt
 Open a terminal and start the consumer:
 
 ```bash
-python exercises/2.producer-consumer/consumer.py \
+cd exercises/2.producer-consumer
+python consumer.py \
   --topic orders \
   --group orders-consumer
 ```
@@ -57,7 +59,8 @@ producer:
 
 ```bash
 source .venv/bin/activate
-python exercises/2.producer-consumer/producer.py --topic orders
+cd exercises/2.producer-consumer
+python producer.py --topic orders
 ```
 
 Enter one JSON object per line. The producer uses the `order_id` field as the
@@ -85,8 +88,9 @@ The scripts accept command-line options and environment variable defaults:
 For example, to use another broker endpoint:
 
 ```bash
+cd exercises/2.producer-consumer
 KAFKA_BOOTSTRAP_SERVERS=localhost:9094 \
-  python exercises/2.producer-consumer/consumer.py --topic orders
+  python consumer.py --topic orders
 ```
 
 ## Stop Kafka

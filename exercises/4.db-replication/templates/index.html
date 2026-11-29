@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kafka Database Replication</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f3f6fa;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+
+      header {
+        padding: 2rem max(1.25rem, calc((100% - 1120px) / 2));
+        color: white;
+        background: linear-gradient(120deg, #173b70, #3869aa);
+      }
+
+      header h1 { margin: 0; }
+      header p { margin: 0.5rem 0 0; color: #dce8f8; }
+      main { max-width: 1120px; margin: 2rem auto; padding: 0 1.25rem; }
+      h2 { margin-top: 0; }
+
+      .panel {
+        margin-bottom: 1.25rem;
+        padding: 1.25rem;
+        border: 1px solid #e1e7f0;
+        border-radius: 14px;
+        background: white;
+        box-shadow: 0 5px 16px rgb(23 32 51 / 5%);
+      }
+
+      .write-form {
+        display: grid;
+        grid-template-columns: minmax(150px, 1fr) minmax(200px, 2fr) auto;
+        align-items: end;
+        gap: 0.75rem;
+      }
+
+      label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 650; }
+      input {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font: inherit;
+        font-weight: 400;
+      }
+
+      button {
+        padding: 0.65rem 0.9rem;
+        border: 1px solid #315f9d;
+        border-radius: 8px;
+        color: white;
+        background: #315f9d;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.9rem;
+      }
+
+      button:hover { filter: brightness(0.94); }
+      button.secondary { color: #315f9d; background: white; }
+      .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .muted, .empty { color: #667187; }
+      .flash { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 8px; }
+      .flash.success { color: #14532d; background: #dcfce7; }
+      .flash.error { color: #7f1d1d; background: #fee2e2; }
+
+      .database-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+      }
+
+      .database-grid .panel { margin: 0; }
+      .database-grid h2 { margin-bottom: 0.25rem; font-size: 1.1rem; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th, td { padding: 0.7rem 0.5rem; border-bottom: 1px solid #e8edf3; }
+      th { color: #526179; font-size: 0.8rem; }
+      td { overflow-wrap: anywhere; }
+      .delete-form { text-align: right; }
+      .delete-form button { padding: 0.35rem 0.55rem; }
+      .empty { margin-bottom: 0; }
+
+      @media (max-width: 650px) {
+        .write-form { grid-template-columns: 1fr; }
+        .section-heading { align-items: flex-start; flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Kafka Database Replication</h1>
+      <p>Write to a primary SQLite database and watch Kafka replicate changes to each replica.</p>
+    </header>
+
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <p class="flash {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+      {% endwith %}
+
+      <section class="panel" aria-labelledby="write-heading">
+        <h2 id="write-heading">Write to the primary database</h2>
+        <form class="write-form" action="{{ url_for('put_record') }}" method="post">
+          <label>
+            Key
+            <input name="key" maxlength="128" required>
+          </label>
+          <label>
+            Value
+            <input name="value" required>
+          </label>
+          <button type="submit">Save and publish</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="primary-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="primary-heading">Primary database</h2>
+            <p class="muted">Kafka topic: <code>{{ topic }}</code></p>
+          </div>
+          {% if pending_count %}
+          <form action="{{ url_for('retry_publish') }}" method="post">
+            <button class="secondary" type="submit">
+              Retry publish ({{ pending_count }} pending)
+            </button>
+          </form>
+          {% endif %}
+        </div>
+        {% with records=primary_records, allow_delete=true %}
+          {% include "_records.html" %}
+        {% endwith %}
+      </section>
+
+      <section aria-labelledby="replicas-heading">
+        <h2 id="replicas-heading">Replica databases</h2>
+        {% if replicas %}
+        <div class="database-grid">
+          {% for replica in replicas %}
+          <article class="panel">
+            <h2>{{ replica.name }}</h2>
+            <p class="muted">Independent Kafka consumer group</p>
+            {% with records=replica.records, allow_delete=false %}
+              {% include "_records.html" %}
+            {% endwith %}
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">No replicas found yet. Start one or more replica consumers to see them here.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

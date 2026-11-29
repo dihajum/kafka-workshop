@@ -40,13 +40,14 @@ Create a virtual environment and install this exercise's dependencies:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r exercises/3.web-tracking/requirements.txt
+cd exercises/3.web-tracking
+python -m pip install -r requirements.txt
 ```
 
 Start the Flask app:
 
 ```bash
-python exercises/3.web-tracking/app.py
+python app.py
 ```
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Use **View product** and
