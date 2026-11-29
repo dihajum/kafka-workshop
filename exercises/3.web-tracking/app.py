@@ -7,6 +7,11 @@ from pathlib import Path
 from confluent_kafka import KafkaException, Producer
 from flask import Flask, jsonify, render_template, request
 
+from activity_store import (
+    get_product_rankings as get_activity_rankings,
+    initialize_activity_store,
+)
+
 
 PRODUCTS = [
     {
@@ -115,11 +120,46 @@ producer = Producer(
     }
 )
 TOPIC = os.getenv("KAFKA_TOPIC", "product-activity")
+POPULAR_PRODUCT_LIMIT = 5
+initialize_activity_store(PRODUCTS)
+
+
+def get_product_rankings():
+    return get_activity_rankings(PRODUCTS)
+
+
+def get_popular_product_rankings():
+    return get_product_rankings()[:POPULAR_PRODUCT_LIMIT]
 
 
 @app.get("/")
 def product_page():
-    return render_template("index.html", products=PRODUCTS)
+    return render_template(
+        "index.html",
+        products=PRODUCTS,
+        rankings=get_popular_product_rankings(),
+    )
+
+
+@app.get("/api/popular-product")
+def popular_product():
+    return jsonify(
+        products=[
+            {
+                "product": {
+                    "id": ranking["product"]["id"],
+                    "name": ranking["product"]["name"],
+                    "category": ranking["product"]["category"],
+                    "price": ranking["product"]["price"],
+                    "image_url": ranking["product"]["image_url"],
+                },
+                "product_views": ranking["product_views"],
+                "add_to_cart": ranking["add_to_cart"],
+                "score": ranking["score"],
+            }
+            for ranking in get_popular_product_rankings()
+        ]
+    )
 
 
 @app.post("/api/activity")
