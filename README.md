@@ -69,7 +69,58 @@ log aggregation, change data capture (CDC), metrics, and real-time data pipeline
 - **Leader**: The broker responsible for reads and writes for a partition.
   Followers replicate that partition.
 - **Controller**: KRaft-mode cluster nodes that manage broker metadata and
-  partition leadership. All three nodes in this setup act as brokers and controllers.
+  partition leadership.
+
+### Kafka Messages
+
+![Messages](/assets/images/6-kafka-msg.gif)
+
+## Prerequisites
+- **Linux**, preferably Ubuntu
+- **Docker**, compose must support the `docker compose` command.
+  For Ubuntu, follow instructions from below [this](https://docs.docker.com/engine/install/ubuntu/) page.
+- **Python 3.9+**, with `venv` and `pip`, for the Python exercises.
+  Use OS package manager to install python.
+  ```bash
+  # Verify python is installed
+  python --version
+
+  # Install if missing
+  apt install python3
+  ```
+- Available local ports: `9092`, `9094`, `9096`, `8080`, and `5000`.
+- Internet access for the initial download of the Docker images and Python
+  packages.
+
+Verify the required tools:
+
+```bash
+docker --version
+docker compose version
+python3 --version
+python3 -m pip --version
+```
+
+The Python exercises use separate exercise directories and a shared virtual
+environment. Start Kafka and verify that the containers are running:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+All three Kafka containers and the Redpanda Console should be running before
+you proceed. Open [http://localhost:8080](http://localhost:8080) to confirm
+that the Console is available.
+
+Exercise-specific requirements:
+
+| Exercise | Additional requirements |
+| --- | --- |
+| [Basic Kafka operations](/exercises/1.kafka-scripts/README.md) | Docker Compose and access to the Kafka CLI scripts in the containers |
+| [Producer and consumer](/exercises/2.producer-consumer/README.md) | Python virtual environment and `confluent-kafka` |
+| [Web activity tracking](/exercises/3.web-tracking/README.md) | Python virtual environment, Flask, `confluent-kafka`, and internet access for Unsplash images |
+| [Database replication](/exercises/4.db-replication/README.md) | Python virtual environment, Flask, `confluent-kafka`, and SQLite support included with Python |
 
 ## Cluster setup
 
