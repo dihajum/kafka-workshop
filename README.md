@@ -1,8 +1,5 @@
 # Kafka - Streaming Platform
 
-A practical introduction to Kafka, its core concepts and use cases, with a
-local three-broker cluster and Redpanda Console UI.
-
 As LinkedIn's systems grew, they generated increasingly large volumes of activity
 data that needed to move reliably between many independent applications and
 data stores. Point-to-point integrations were difficult to scale and maintain,
