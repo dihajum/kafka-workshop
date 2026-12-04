@@ -3,16 +3,14 @@
 A practical introduction to Kafka, its core concepts and use cases, with a
 local three-broker cluster and Redpanda Console UI.
 
-## Problem Statement
-
-![Why](/assets/images/1-problem-stmt.jpg)
-
 As LinkedIn's systems grew, they generated increasingly large volumes of activity
 data that needed to move reliably between many independent applications and
 data stores. Point-to-point integrations were difficult to scale and maintain,
 while traditional messaging and batch pipelines made it challenging to deliver
 data quickly, handle high throughput, and recover or replay events after a
 consumer fell behind.
+
+![Why](/assets/images/1-problem-stmt.jpg)
 
 Kafka was created at LinkedIn to provide a distributed, durable, high-throughput
 event pipeline. It lets producers publish streams of events once and allows
@@ -77,6 +75,10 @@ log aggregation, change data capture (CDC), metrics, and real-time data pipeline
 
 ## Prerequisites
 - **Linux**, preferably Ubuntu
+- **git** to clone repository
+  ```bash
+  git clone https://github.com/dihajum/kafka-workshop
+  ```
 - **Docker**, compose must support the `docker compose` command.
   For Ubuntu, follow instructions from below [this](https://docs.docker.com/engine/install/ubuntu/) page.
 - **Python 3.9+**, with `venv` and `pip`, for the Python exercises.
